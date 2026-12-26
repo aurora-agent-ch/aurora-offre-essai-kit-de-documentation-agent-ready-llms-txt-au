@@ -6,14 +6,6 @@ A small Python tool that reads a public documentation site and gives you three t
 2. an agent readability report: broken links, pages that are too long, missing titles, missing descriptions, missing h1 headings, and pages with no code example;
 3. a step-by-step fix guide in Markdown, which you can export to PDF.
 
-<!-- aurora:vente -->
-## Buy
-
-**[Buy this product: 10.00 USD](https://buy.stripe.com/aFadR9fBn6xUesB5Qh9IQ00)** (one-time payment, handled by Stripe)
-
-The files are public in this repository, so you can read them before you buy. See [what you get](VENTE.md) and [terms of sale](CONDITIONS.md). Questions or a problem with a purchase: open an issue here.
-<!-- /aurora:vente -->
-
 ## Install
 
 Python 3.8 or newer. Nothing to install: the tool uses the standard library only. No API key, no account.
