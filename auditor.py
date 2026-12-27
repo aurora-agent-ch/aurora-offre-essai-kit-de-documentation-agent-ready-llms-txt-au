@@ -20,15 +20,37 @@ class CrawlError(Exception):
     pass
 
 
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    # Refuse to follow redirects: the 3xx status is reported instead.
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
 def clean(text):
     return ' '.join((text or '').split())
+
+
+def md_text(text):
+    # Single line, no characters that would break a Markdown link or start a block.
+    text = clean(text)
+    text = ''.join(c for c in text if c not in '[]`<>')
+    return text.lstrip('#>-+* ')
+
+
+def md_url(url):
+    return url.replace(' ', '%20').replace('(', '%28').replace(')', '%29')
+
+
+def cell(text):
+    return clean(text).replace('|', '\\|')
 
 
 def fetch(url, timeout=10):
     # Returns (status, content_type, text). Raises FetchError on network problems.
     req = urllib.request.Request(url, headers={'User-Agent': USER_AGENT})
+    opener = urllib.request.build_opener(_NoRedirect)
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
+        with opener.open(req, timeout=timeout) as resp:
             ctype = resp.headers.get('Content-Type', '')
             data = resp.read(MAX_BYTES)
             return resp.status, ctype, data.decode('utf-8', 'ignore')
@@ -102,19 +124,30 @@ def parse_html(html, base_url):
     }
 
 
+def scope_prefix(path):
+    # Directory prefix used to decide which links are inside the start path.
+    if path.endswith('/'):
+        return path
+    last = path[path.rfind('/') + 1:]
+    if '.' in last:
+        return path[:path.rfind('/') + 1]
+    return path + '/'
+
+
 def crawl(start_url, max_pages=50, delay=0.5, fetcher=fetch, sleep=time.sleep):
     # Crawls public pages under the start URL, same host, honouring robots.txt.
+    # Redirects are not followed: a 3xx answer is reported as a redirect.
     start = normalize(start_url)
     parts = urllib.parse.urlparse(start)
     if parts.scheme not in ('http', 'https') or not parts.netloc:
-        raise CrawlError('the start address must look like https://example.com/docs/')
+        raise CrawlError('the start address must be a full web address starting with http:// or https://')
     path = parts.path or '/'
-    prefix = path if path.endswith('/') else path[:path.rfind('/') + 1]
+    prefix = scope_prefix(path)
     root = parts.scheme + '://' + parts.netloc
     robots = urllib.robotparser.RobotFileParser()
     try:
         status, _, text = fetcher(root + '/robots.txt')
-        if status in (401, 403):
+        if status in (401, 403) or 300 <= status < 400 or status >= 500:
             robots.parse(['User-agent: *', 'Disallow: /'])
         elif status == 200:
             robots.parse(text.splitlines())
@@ -124,16 +157,17 @@ def crawl(start_url, max_pages=50, delay=0.5, fetcher=fetch, sleep=time.sleep):
         robots.parse([])
     robots.modified()
     if not robots.can_fetch(USER_AGENT, start):
-        raise CrawlError('robots.txt does not allow crawling ' + start + '; nothing was fetched')
+        raise CrawlError('robots.txt does not allow crawling ' + start + ' (or could not be read reliably); nothing was fetched')
 
     def in_scope(url):
         p = urllib.parse.urlparse(url)
-        return p.netloc == parts.netloc and (p.path or '/').startswith(prefix)
+        up = p.path or '/'
+        return p.netloc == parts.netloc and (up == path or up.startswith(prefix))
 
     queue = [start]
     seen = {start}
     sources = {}
-    pages, broken, skipped = [], [], []
+    pages, broken, skipped, non_html = [], [], [], []
     fetched = 0
     while queue and len(pages) < max_pages:
         url = queue.pop(0)
@@ -149,10 +183,14 @@ def crawl(start_url, max_pages=50, delay=0.5, fetcher=fetch, sleep=time.sleep):
         except FetchError as exc:
             broken.append({'url': url, 'status': str(exc), 'source': source})
             continue
+        if 300 <= status < 400:
+            broken.append({'url': url, 'status': 'redirect ' + str(status) + ', not followed', 'source': source})
+            continue
         if status >= 400:
             broken.append({'url': url, 'status': str(status), 'source': source})
             continue
         if 'html' not in ctype.lower():
+            non_html.append(url)
             continue
         page = parse_html(text, url)
         pages.append(page)
@@ -162,27 +200,44 @@ def crawl(start_url, max_pages=50, delay=0.5, fetcher=fetch, sleep=time.sleep):
                 sources[link] = url
                 queue.append(link)
     return {'start': start, 'pages': pages, 'broken': broken,
-            'skipped_by_robots': skipped, 'unvisited': len(queue)}
+            'skipped_by_robots': skipped, 'non_html': non_html, 'unvisited': len(queue)}
 
 
 def build_llms_txt(name, summary, pages):
-    lines = ['# ' + (clean(name) or 'Documentation')]
-    summary = clean(summary)
+    lines = ['# ' + (md_text(name) or 'Documentation')]
+    summary = md_text(summary)
     if not summary:
         for p in pages:
-            if p['description']:
-                summary = p['description']
+            if md_text(p['description']):
+                summary = md_text(p['description'])
                 break
     if summary:
         lines += ['', '> ' + summary]
     lines += ['', '## Docs', '']
     for p in pages:
-        title = ''.join(c for c in p['title'] if c not in '[]') or p['url']
-        item = '- [' + title + '](' + p['url'] + ')'
-        if p['description']:
-            item += ': ' + p['description']
+        title = md_text(p['title']) or p['url']
+        item = '- [' + title + '](' + md_url(p['url']) + ')'
+        desc = md_text(p['description'])
+        if desc:
+            item += ': ' + desc
         lines.append(item)
     return NL.join(lines) + NL
+
+
+def check_llms_txt(text):
+    # Minimal structural check: returns a list of problems (empty list = structure looks right).
+    problems = []
+    lines = text.splitlines()
+    if not lines or not lines[0].startswith('# ') or not lines[0][2:].strip():
+        problems.append('first line must be an h1 title')
+    if sum(1 for l in lines if l.startswith('# ')) != 1:
+        problems.append('exactly one h1 title is expected')
+    for l in lines:
+        if l.startswith('- ') and not (l.startswith('- [') and '](' in l and ')' in l):
+            problems.append('list item is not a Markdown link: ' + l)
+    if not any(l.startswith('- [') for l in lines):
+        problems.append('no link found')
+    return problems
 
 
 def audit(result, max_words=3000):
@@ -219,12 +274,17 @@ def render_report(result, findings, max_words=3000):
         lines += ['| Severity | Rule | Page | Detail |', '|---|---|---|---|']
         order = {'high': 0, 'medium': 1, 'low': 2}
         for f in sorted(findings, key=lambda x: order[x['severity']]):
-            lines.append('| %s | %s | %s | %s |' % (f['severity'], f['rule'], f['url'], f['message']))
+            lines.append('| %s | %s | %s | %s |' % (cell(f['severity']), cell(f['rule']), cell(f['url']), cell(f['message'])))
     else:
         lines.append('No finding for the rules checked.')
-    lines += ['', '## Coverage notes', '',
-              '- Page limit reached, pages not visited: %d' % result['unvisited'],
+    if result['unvisited'] > 0:
+        limit = '- Page limit reached: %d discovered pages in scope were not visited.' % result['unvisited']
+    else:
+        limit = '- Page limit not reached: every discovered page in scope was visited.'
+    lines += ['', '## Coverage notes', '', limit,
               '- Pages skipped because of robots.txt: %d' % len(result['skipped_by_robots']),
+              '- Non-HTML resources ignored: %d' % len(result.get('non_html', [])),
+              '- Redirects are not followed: a redirecting link is listed as a finding.',
               '- Only links inside the start path are checked; external links are not.',
               '- Pages built with JavaScript only may look empty: this tool reads raw HTML.',
               '- Word limit used for too_long: %d.' % max_words]
