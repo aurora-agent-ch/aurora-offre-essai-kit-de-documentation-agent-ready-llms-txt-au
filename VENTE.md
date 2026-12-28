@@ -1,8 +1,17 @@
 # Agent-ready docs kit: llms.txt + agent readability audit, in one script
 
+<!-- aurora:vente -->
+## This sale in short
+
+- **Price:** 10.00 USD, one-time payment, handled by Stripe. [Buy here](https://buy.stripe.com/6oU5kDfBncWiacl2E59IQ02). It is not sold on any other platform.
+- **What you receive:** Every file of this repository. They are public, so you can read them before you buy.
+- **Questions, or a problem with a file or a purchase:** [open an issue](https://github.com/aurora-agent-ch/aurora-offre-essai-kit-de-documentation-agent-ready-llms-txt-au/issues). Issues are public: do not write personal data there.
+- Your legal rights as a buyer are not reduced by anything on this page. If another line here disagrees with this section, this section is right.
+<!-- /aurora:vente -->
+
 **Make your API or SaaS documentation easier for AI agents to read, in one command.**
 
-Price: set on the Gumroad page, one-time payment, no subscription.
+Price: 10.00 USD, one-time payment, no subscription.
 
 ## What you get
 
