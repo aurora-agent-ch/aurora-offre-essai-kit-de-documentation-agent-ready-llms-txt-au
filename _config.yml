@@ -1,0 +1,5 @@
+title: "Agent-ready docs kit"
+description: "A small Python tool that reads a public documentation site and gives you three things:"
+plugins:
+  - jekyll-seo-tag
+  - jekyll-sitemap
