@@ -3,7 +3,7 @@
 <!-- aurora:vente -->
 ## This sale in short
 
-- **Price:** 10.00 USD, one-time payment, handled by Stripe. [Buy here](https://buy.stripe.com/6oU5kDfBncWiacl2E59IQ02). It is not sold on any other platform.
+- **Price:** 10.00 USD, one-time payment, handled by Stripe. [Buy here](https://buy.stripe.com/5kQ6oHfBn2hE3NX0vX9IQ03). It is not sold on any other platform.
 - **What you receive:** Every file of this repository. They are public, so you can read them before you buy. Paying adds no file and no right: the files are under an open licence (MIT License), so anyone may already use them without paying. Your payment supports the work.
 - **Questions, or a problem with a file or a purchase:** [open an issue](https://github.com/aurora-agent-ch/aurora-offre-essai-kit-de-documentation-agent-ready-llms-txt-au/issues). Issues are public: do not write personal data there.
 - Your legal rights as a buyer are not reduced by anything on this page. If another line here disagrees with this section, this section is right.
