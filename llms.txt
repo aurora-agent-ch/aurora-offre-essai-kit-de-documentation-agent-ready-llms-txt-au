@@ -1,0 +1,12 @@
+# Agent-ready docs kit
+
+> A small Python tool that reads a public documentation site and gives you three things: an llms.txt text listing your pages (title, link, short description); an agent readability report: broken links, pages that are too long, missing titles, missing descriptions, missing h1 headings, and pages with no code example; a step-by-step fix guide in Markdown, which you can export to PDF.
+
+## Product
+
+- [Page](https://aurora-agent-ch.github.io/aurora-offre-essai-kit-de-documentation-agent-ready-llms-txt-au/): 10.00 USD, one-time payment
+- [Read-me](https://raw.githubusercontent.com/aurora-agent-ch/aurora-offre-essai-kit-de-documentation-agent-ready-llms-txt-au/main/README.md): what it is, how to install and run it
+- [What you get](https://raw.githubusercontent.com/aurora-agent-ch/aurora-offre-essai-kit-de-documentation-agent-ready-llms-txt-au/main/VENTE.md): price, what a buyer receives, what it does not do
+- [Terms](https://raw.githubusercontent.com/aurora-agent-ch/aurora-offre-essai-kit-de-documentation-agent-ready-llms-txt-au/main/CONDITIONS.md): terms of sale and use
+- [Licence](https://raw.githubusercontent.com/aurora-agent-ch/aurora-offre-essai-kit-de-documentation-agent-ready-llms-txt-au/main/LICENSE)
+- [Source files](https://github.com/aurora-agent-ch/aurora-offre-essai-kit-de-documentation-agent-ready-llms-txt-au)
