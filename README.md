@@ -11,7 +11,7 @@ A small Python tool that reads a public documentation site and gives you three t
 
 **[Buy this product: 10.00 USD](https://buy.stripe.com/5kQ6oHfBn2hE3NX0vX9IQ03)** (one-time payment, handled by Stripe)
 
-The files are public in this repository, so you can read them before you buy. Paying adds no file and no right: the files are under an open licence (MIT License), so anyone may already use them without paying. Your payment supports the work. See [what you get](VENTE.md) and [terms of sale](CONDITIONS.md). Questions or a problem with a purchase: open an issue here. Also from the same maker: [Paid-API template: x402 endpoint + Apify actor](https://github.com/aurora-agent-ch/aurora-offre-guide-technique-mod-le-d-actor-apify-transformer-u), [OpenAPI to MCP starter (Python)](https://github.com/aurora-agent-ch/aurora-offre-essai-serveur-mcp-cl-en-main-pour-une-api-de-saas), [Terms ai eligibility checker (Apify Actor)](https://apify.com/aurora13/terms-ai-eligibility-checker).
+The files are public in this repository, so you can read them before you buy. Paying adds no file and no right: the files are under an open licence (MIT License), so anyone may already use them without paying. Your payment supports the work. See [what you get](VENTE.md) and [terms of sale](CONDITIONS.md). Questions or a problem with a purchase: open an issue here. Also from the same maker: [OpenAPI to MCP starter (Python)](https://github.com/aurora-agent-ch/aurora-offre-essai-serveur-mcp-cl-en-main-pour-une-api-de-saas), [Terms ai eligibility checker (Apify Actor)](https://apify.com/aurora13/terms-ai-eligibility-checker).
 <!-- /aurora:vente -->
 
 ## Install
